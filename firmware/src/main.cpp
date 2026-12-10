@@ -9,7 +9,7 @@
 #define SIM_MODE 1
 #define SIM_SPEEDUP 1 // khusus SIM_MODE: 3 = durasi tidur pura-pura 3x lebih cepat
 
-int buzzerPIN = 14;
+int buzzerPIN = 25;
 
 //=================conf dll===================================
 const char *ssid = "Wokwi-GUEST";
@@ -31,7 +31,7 @@ RTC_DATA_ATTR float sensorVALUE[window]; // agar progress movAV
 RTC_DATA_ATTR int readINDEX = 0;         // ga ilang pas deep sleep
 RTC_DATA_ATTR float total = 0;
 RTC_DATA_ATTR int sampleCOUNT = 0; // jumlah slot window yang udah keisi
-RTC_DATA_ATTR int lamaTIDUR = 60;  // satuan detik, 30s untuk simulasi, aslinya 60s
+RTC_DATA_ATTR int lamaTIDUR = 10;  // satuan detik, 10s untuk simulasi, aslinya 60s
 RTC_DATA_ATTR uint32_t seqID = 0;  // //nomor urut record, jadi ID unik per node
 String sensorTIMESTAMP;
 float average = 0;
@@ -70,10 +70,10 @@ int hitungTidur(float rerata, float mentah)
 {
   float acuan = (rerata > mentah) ? rerata : mentah;
   if (acuan >= 180)
-    return 30; // 5s simulasi, aslinya 30s
+    return 8; // 8s simulasi, aslinya 30s
   if (acuan >= 120)
-    return 40; // 10s simulasi, aslinya 40s
-  return 60;
+    return 5; // 5s simulasi, aslinya 40s
+  return 10;
 }
 
 //===========================buffer=========================
@@ -184,6 +184,7 @@ void onMQTTmessage(char *topic, byte *payload, unsigned int length)
   memcpy(buf, payload, len);
   buf[len] = 0;
   uint32_t id = strtoul(buf, NULL, 10);
+  Serial.printf("[ACK MASUK] raw='%s' | id=%lu\r\n", buf, id);
 
   xSemaphoreTake(bufMutex, portMAX_DELAY);
   for (int i = 0; i < dataLOG; i++)
@@ -362,6 +363,7 @@ void MQTTpublish(void *parameters)
 //===========================MOVING AVERAGE==============================
 void movingAVERAGE(void *parameters)
 {
+  bool buzzerNYALA = false;
   while (1)
   {
     if (newDATA) // moving average jalan kalo ada data baru masuk
@@ -371,16 +373,24 @@ void movingAVERAGE(void *parameters)
       total = total + waterLEVEL;
       readINDEX = (readINDEX + 1) % window;
 
-      // bagi dengan jumlah slot yang beneran keisi, bukan selalu 5
+      // bagi dengan jumlah slot yang terisi, tidak selalu 5
       if (sampleCOUNT < window)
       {
         sampleCOUNT++;
       }
       average = total / sampleCOUNT;
 
-      // BARU: alarm lokal, ga nunggu WiFi / MQTT / cloud
-      bool alarmAktif = (waterLEVEL >= ambangALARM) || (average >= ambangALARM);
-      digitalWrite(buzzerPIN, alarmAktif ? HIGH : LOW); // kalau buzzer pasif, ganti ke tone()
+      bool alarmAktif = (average >= ambangALARM);
+      if (alarmAktif && !buzzerNYALA)
+      {
+        tone(buzzerPIN, 2700);
+        buzzerNYALA = true;
+      }
+      else if (buzzerNYALA && !alarmAktif)
+      {
+        noTone(buzzerPIN);
+        buzzerNYALA = false;
+      }
 
       bufferSIMPAN(waterLEVEL, average, sensorTIMESTAMP.c_str(), alarmAktif);
       sampelSiklus = sampelSiklus + 1;
