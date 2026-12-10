@@ -1,0 +1,343 @@
+[
+    {
+        "id": "b2f1f3efa5bc984c",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "0dd06dc18b0861e5",
+        "type": "mqtt in",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "topic": "ews_itdisaster_2023/sensor/data",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "9aa264fee1bd4f42",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 220,
+        "wires": [
+            [
+                "06d2722a068b36e4"
+            ]
+        ]
+    },
+    {
+        "id": "06d2722a068b36e4",
+        "type": "json",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 470,
+        "y": 220,
+        "wires": [
+            [
+                "116ec14daaf1ad7a",
+                "d0b16389763dea1a",
+                "8f05d61e8be915bc"
+            ]
+        ]
+    },
+    {
+        "id": "645e5ecb17574f60",
+        "type": "http request",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [
+            {
+                "keyType": "other",
+                "keyValue": "apikey",
+                "valueType": "other",
+                "valueValue": ""
+            },
+            {
+                "keyType": "other",
+                "keyValue": "Authorization",
+                "valueType": "other",
+                "valueValue": ""
+            },
+            {
+                "keyType": "other",
+                "keyValue": "Content-Type",
+                "valueType": "other",
+                "valueValue": "application/json"
+            },
+            {
+                "keyType": "other",
+                "keyValue": "Prefer",
+                "valueType": "other",
+                "valueValue": "resolution=ignore-duplicates"
+            }
+        ],
+        "x": 850,
+        "y": 220,
+        "wires": [
+            [
+                "8f3b8031f9caf406",
+                "7491ee8bfa87b5fe"
+            ]
+        ]
+    },
+    {
+        "id": "8f3b8031f9caf406",
+        "type": "debug",
+        "z": "b2f1f3efa5bc984c",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "dbd1a0c1d0c2ad76",
+        "type": "inject",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{   \"device\": \"esp32NODE_ews_itdisaster_2023\",   \"id\": 1,   \"raw data\": 1.5,   \"timestamp\": \"2026-12-09T10:00:00Z\",   \"average\": 1.2,   \"alarm\": false }",
+        "payloadType": "json",
+        "x": 230,
+        "y": 280,
+        "wires": [
+            [
+                "06d2722a068b36e4"
+            ]
+        ]
+    },
+    {
+        "id": "2fe9fcf1338e4037",
+        "type": "mqtt out",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "topic": "ews_itdisaster_2023/sensor/ack/esp32NODE_ews_itdisaster_2023",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9757d2f1c1e3c59a",
+        "x": 1360,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "7491ee8bfa87b5fe",
+        "type": "function",
+        "z": "b2f1f3efa5bc984c",
+        "name": "function 2",
+        "func": "// Ambil msg_id yang tadi dititipkan dari func 1\nif (msg.msg_id !== undefined && msg.msg_id !== null) {\n    msg.payload = String(msg.msg_id);\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1020,
+        "y": 280,
+        "wires": [
+            [
+                "2fe9fcf1338e4037",
+                "03365cd995924165"
+            ]
+        ]
+    },
+    {
+        "id": "116ec14daaf1ad7a",
+        "type": "change",
+        "z": "b2f1f3efa5bc984c",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "msg.payload.msg_id",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 640,
+        "y": 340,
+        "wires": [
+            [
+                "2fe9fcf1338e4037"
+            ]
+        ]
+    },
+    {
+        "id": "03365cd995924165",
+        "type": "debug",
+        "z": "b2f1f3efa5bc984c",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1240,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "bfe37f12d42838d6",
+        "type": "debug",
+        "z": "b2f1f3efa5bc984c",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 800,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "d0b16389763dea1a",
+        "type": "debug",
+        "z": "b2f1f3efa5bc984c",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 560,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "8f05d61e8be915bc",
+        "type": "function",
+        "z": "b2f1f3efa5bc984c",
+        "name": "function 1",
+        "func": "// 1. Pastikan dataAsli berbentuk Object\nlet dataAsli = (typeof msg.payload === \"string\")\n    ? JSON.parse(msg.payload)\n    : msg.payload;\n\n// 2. Bikin UUID Acak biar nggak error duplikat\nfunction generateUUID() {\n    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {\n        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);\n        return v.toString(16);\n    });\n}\n\n// 3. Ambil tinggi air mentah & hasil moving average\nlet nilaiAir = dataAsli[\"raw data\"] ?? dataAsli.water_level ?? 0;\nlet nilaiRerata = dataAsli.average ?? nilaiAir;\n\n// 4. Bikin payload baru yang bersih\nmsg.payload = {\n    reading_id: generateUUID(),\n    node_id: 1,\n    waktu_ukur: dataAsli.timestamp || new Date().toISOString(),\n    waktu_terima: new Date().toISOString(),\n    tinggi_air_cm: Number(nilaiAir),\n    tinggi_air_rerata: Number(nilaiRerata),\n    alarm_lokal: Boolean(dataAsli.alarm),\n    dari_buffer: false,\n    is_simulasi: true\n};\n\n// TAMBAHAN: titipkan msg_id agar tetap kebawa sampai func 2\nmsg.msg_id = dataAsli.msg_id;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 220,
+        "wires": [
+            [
+                "645e5ecb17574f60",
+                "bfe37f12d42838d6"
+            ]
+        ]
+    },
+    {
+        "id": "9aa264fee1bd4f42",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "9757d2f1c1e3c59a",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]
